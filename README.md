@@ -29,8 +29,8 @@ It supports real API powered insights as well as mock and dry-run modes for fast
 
 ## Prerequisites
 
-- Python 3.10+ installed
-- `pip` package manager
+- Python 3.13+ installed (managed via `.python-version`)
+- `uv` package manager installed
 - A working terminal/shell
 - API keys for:
   - `CENSUS_API_KEY` (US Census API)
@@ -46,20 +46,13 @@ git clone <your-repo-url>
 cd marketscout-cli
 ```
 
-2. Create and activate a virtual environment:
+2. Install dependencies and create virtual environment:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+uv sync
 ```
 
-3. Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-4. Create a `.env` file in the project root with the required API keys:
+3. Create a `.env` file in the project root with the required API keys:
 
 ```env
 CENSUS_API_KEY=your_census_api_key_here
@@ -67,14 +60,14 @@ GOOGLE_PLACES_API_KEY=your_google_places_api_key_here
 OPENROUTER_API_KEY=your_openrouter_api_key_here
 ```
 
-5. Confirm the keys are correct and available in `.env`.
+4. Confirm the keys are correct and available in `.env`.
 
 ## Usage
 
 Run the main application:
 
 ```bash
-python3 marketscout.py
+uv run python3 marketscout.py
 ```
 
 ## Modes and Flags
@@ -99,7 +92,8 @@ The CLI supports the following execution modes and flags:
 - `mock_data/` — centralized mock responses and sample market data
 - `sample_reports/` — example Markdown reports showing output format
 - `outputs/` — generated report files (gitignored)
-- `requirements.txt` — Python dependencies
+- `pyproject.toml` — project configuration and dependencies (uv)
+- `uv.lock` — locked dependency versions (uv)
 - `tests/` — API connectivity tests
 
 ## Reports
