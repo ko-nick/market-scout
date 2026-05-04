@@ -16,12 +16,8 @@ Output is either:
 """
 
 import os
-from openai import OpenAI
-from dotenv import load_dotenv
+from .langchain_utils import get_openrouter_chat_model, run_chat
 from mock_data.mock_critic_data import MOCK_APPROVAL_RESPONSE
-
-# Load environment variables from .env file (contains API keys)
-load_dotenv()
 
 class CriticAgent:
     """
@@ -48,13 +44,7 @@ class CriticAgent:
         self.name = "CriticAgent"
         self.mode = mode
         self.verbose = verbose
-        
-        # Initialize OpenAI client configured to use OpenRouter API
-        # OpenRouter provides access to various LLMs through a unified interface
-        self.client = OpenAI(
-            base_url="https://openrouter.ai/api/v1",  # OpenRouter API endpoint
-            api_key=os.getenv("OPENROUTER_API_KEY"),  # Authentication from .env
-        )
+        self.llm = get_openrouter_chat_model(temperature=0.0)
 
     def review_analysis(self, industry, market_data, original_analysis):
         """
@@ -136,17 +126,8 @@ class CriticAgent:
             return MOCK_APPROVAL_RESPONSE
 
         if self.verbose:
-            print(f"[{self.name}]: Calling OpenRouter LLM API for validation...")
-        completion = self.client.chat.completions.create(
-            model="openrouter/free",  # Free tier model on OpenRouter
-            messages=[
-                {"role": "system", "content": system_msg},  # System instructions for LLM role
-                {"role": "user", "content": user_msg}  # The actual analysis request
-            ]
-        )
-        
-        # Extract and return the LLM's validation response
-        response = completion.choices[0].message.content
+            print(f"[{self.name}]: Calling OpenRouter LLM via LangChain for validation...")
+        response = run_chat(self.llm, system_msg, user_msg)
         if self.verbose:
             print(f"[{self.name}]: Received validation response")
             print("\n" + "="*50)

@@ -16,12 +16,8 @@ This supports two workflows:
 """
 
 import os
-from openai import OpenAI
-from dotenv import load_dotenv
+from .langchain_utils import get_openrouter_chat_model, run_chat
 from mock_data.mock_analyst_data import MOCK_ANALYSIS_RESPONSE, MOCK_REVISION_RESPONSE
-
-# Load environment variables from .env file (contains API keys)
-load_dotenv()
 
 class AnalystAgent:
     """
@@ -48,13 +44,7 @@ class AnalystAgent:
         self.name = "AnalystAgent"
         self.mode = mode
         self.verbose = verbose
-        
-        # Initialize OpenAI client configured to use OpenRouter API
-        # OpenRouter provides access to various LLMs through a unified interface
-        self.client = OpenAI(
-            base_url="https://openrouter.ai/api/v1",  # OpenRouter API endpoint
-            api_key=os.getenv("OPENROUTER_API_KEY"),  # Authentication from .env
-        )
+        self.llm = get_openrouter_chat_model(temperature=0.0)
 
     def analyze_viability(self, industry, location, market_data, feedback=None):
         """
@@ -179,15 +169,8 @@ class AnalystAgent:
             return response
 
         if self.verbose:
-            print(f"[{self.name}]: Calling OpenRouter LLM API...")
-        completion = self.client.chat.completions.create(
-            model="openrouter/free",
-            messages=[
-                {"role": "system", "content": system_msg},
-                {"role": "user", "content": user_msg}
-            ]
-        )
-        response = completion.choices[0].message.content
+            print(f"[{self.name}]: Calling OpenRouter LLM via LangChain...")
+        response = run_chat(self.llm, system_msg, user_msg)
         if self.verbose:
             print(f"[{self.name}]: Received LLM response ({len(response)} characters)")
             print("\n" + "="*50)
